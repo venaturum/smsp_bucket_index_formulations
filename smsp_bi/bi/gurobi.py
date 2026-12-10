@@ -33,7 +33,7 @@ class BI_2(base.BI_2):
                 for j in self.J
                 for k in self.K[j]
                 for a in irange(max(1, b - self.P[j] - k + 2), b)
-                if (j, a, k) in self.z_indices
+                if (j, a, k) in self.z_index_set
             )
             <= 1
             for b in irange(1, self.B)
@@ -46,20 +46,20 @@ class BI_2(base.BI_2):
                 self.u_vars[(j, b - self.P[j] - k + 1, k)]
                 for j in self.J
                 for k in self.K[j]
-                if (j, b - self.P[j] - k + 1, k) in self.z_indices
+                if (j, b - self.P[j] - k + 1, k) in self.z_index_set
             )
             + gp.quicksum(
                 (2 - k - self.pi[j]) * self.z_vars[(j, b - self.P[j] - k + 1, k)]
                 for j in self.J
                 for k in self.K[j]
-                if (j, b - self.P[j] - k + 1, k) in self.z_indices
+                if (j, b - self.P[j] - k + 1, k) in self.z_index_set
             )
             + gp.quicksum(
                 self.z_vars[(j, a, k)]
                 for j in self.J
                 for k in self.K[j]
                 for a in irange(max(1, b - self.P[j] - k + 2), b - 1)
-                if (j, a, k) in self.z_indices
+                if (j, a, k) in self.z_index_set
             )
             <= 1
             for b in irange(1, self.B)
@@ -149,7 +149,7 @@ class BI_2(base.BI_2):
             for j in self.J
             for k in self.K[j]
             for b in irange(self.D[j] + 1, self.B)
-            if (j, b, k) in self.z_indices
+            if (j, b, k) in self.z_index_set
         )
 
     def _make_start_time(self, job):
@@ -157,8 +157,7 @@ class BI_2(base.BI_2):
             round(
                 gp.quicksum(
                     self.Delta * (b * self.z_vars[(j, b, k)] - self.u_vars[(j, b, k)])
-                    for j, b, k in self.z_indices
-                    if j == job
+                    for j, b, k in self.z_indices_by_job[job]
                 ).getValue()
             )
         )
@@ -184,21 +183,21 @@ class BI_2_slim(BI_2):
                 self.Delta * self.u_vars[(j, b - self.P[j] - k + 1, k)]
                 for j in self.J
                 for k in self.K[j]
-                if (j, b - self.P[j] - k + 1, k) in self.z_indices
+                if (j, b - self.P[j] - k + 1, k) in self.z_index_set
             )
             + gp.quicksum(
                 (2 * self.Delta - self.Delta * k - self.Delta_pi[j])
                 * self.z_vars[(j, b - self.P[j] - k + 1, k)]
                 for j in self.J
                 for k in self.K[j]
-                if (j, b - self.P[j] - k + 1, k) in self.z_indices
+                if (j, b - self.P[j] - k + 1, k) in self.z_index_set
             )
             + gp.quicksum(
                 self.Delta * self.z_vars[(j, a, k)]
                 for j in self.J
                 for k in self.K[j]
                 for a in irange(max(1, b - self.P[j] - k + 2), b - 1)
-                if (j, a, k) in self.z_indices
+                if (j, a, k) in self.z_index_set
             )
             <= self.Delta
             for b in range(1, self.B + 1)
@@ -279,5 +278,5 @@ class BI_2_slim(BI_2):
             for j in self.J
             for k in self.K[j]
             for b in irange(self.D[j] + 1, self.B)
-            if (j, b, k) in self.z_indices
+            if (j, b, k) in self.z_index_set
         )

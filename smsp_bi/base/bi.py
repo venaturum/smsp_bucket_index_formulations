@@ -8,9 +8,11 @@ class BI_2(ABC):
     def __init__(self, smsp):
         # smsp is SMSP object
         self.smsp = smsp.copy()
-        self.p = smsp._processing_times
-        self.d = smsp._due_dates
-        self.c = smsp._cost
+        # Plain Python ints: cheaper to hash/compare than numpy scalars when
+        # used as tuple keys for variables.
+        self.p = [int(p_) for p_ in smsp._processing_times]
+        self.d = [int(d_) for d_ in smsp._due_dates]
+        self.c = [int(c_) for c_ in smsp._cost]
 
         self._setup()
         self._create_model()
@@ -31,6 +33,15 @@ class BI_2(ABC):
             for k in self.K[j]
             for b in irange(1, self.B - self.P[j] + 1)
         ]
+        # Membership tests against a list are O(len(z_indices)) and sit inside
+        # nested loops when building the machine capacity constraints, which
+        # made model building quadratic in the number of z variables.
+        self.z_index_set = frozenset(self.z_indices)
+        self.z_indices_by_job = {j: [] for j in self.J}
+        self.z_indices_by_bucket = {b: [] for b in irange(1, self.B)}
+        for j, b, k in self.z_indices:
+            self.z_indices_by_job[j].append((j, b, k))
+            self.z_indices_by_bucket[b].append((j, b, k))
 
     def _setup_slim(self):
         self.Delta_pi = [self.Delta * P_ - p_ for P_, p_ in zip(self.P, self.p)]
