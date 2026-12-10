@@ -37,8 +37,7 @@ class TI(base.TI):
             gp.quicksum(
                 self.x_vars[(j, s)]
                 for j in self.J
-                for s in range(max(1, t - self.p[j] + 1), t + 1)
-                if (j, s) in self.x_indices
+                for s in range(max(1, t - self.p[j] + 1), min(t, self.t_max[j]) + 1)
             )
             <= 1
             for t in range(1, self.T + 1)
@@ -48,7 +47,8 @@ class TI(base.TI):
         return int(
             round(
                 gp.quicksum(
-                    (t - 1) * self.x_vars[(j, t)] for j, t in self.x_indices if j == job
+                    (t - 1) * self.x_vars[(job, t)]
+                    for t in range(1, self.t_max[job] + 1)
                 ).getValue()
             )
         )
